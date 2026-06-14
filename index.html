@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Cover Letter Pro</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Noto Sans Lao -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- html2pdf.js for PDF Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Noto Sans Lao', sans-serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+
+    <!-- Header -->
+    <header class="bg-blue-900 text-white shadow-md p-4">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <!-- FileText Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+                <h1 id="app-title" class="text-xl font-bold">AI Cover Letter Pro</h1>
+            </div>
+            
+            <button id="lang-btn" class="flex items-center space-x-2 bg-blue-800 hover:bg-blue-700 transition px-4 py-2 rounded-full border border-blue-600 text-sm">
+                <!-- Globe Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                <span id="lang-btn-text">Language: English</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto p-4 md:p-6 mt-4 grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- Left Column: Input -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col h-[85vh]">
+            <div class="flex justify-between items-center mb-4">
+                <h2 id="step1-title" class="text-lg font-semibold text-slate-700">1. Job Description</h2>
+                <button id="paste-btn" class="flex items-center space-x-1 text-sm text-blue-600 hover:text-blue-800 bg-blue-50 px-3 py-1.5 rounded-md transition">
+                    <!-- Clipboard Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+                    <span id="paste-btn-text">Press Ctrl+V on keyboard</span>
+                </button>
+            </div>
+
+            <!-- Role Selection -->
+            <div class="mb-4">
+                <label id="role-label" class="block text-sm font-medium text-slate-700 mb-2">Select Target Position:</label>
+                <select id="role-select" class="w-full border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm bg-slate-50">
+                    <!-- Options populated by JS -->
+                </select>
+            </div>
+            
+            <textarea id="jd-input" placeholder="Paste the Job Description here... The system will analyze required skills for the selected role." class="flex-grow w-full border border-slate-300 rounded-lg p-4 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none mb-4 text-sm"></textarea>
+
+            <!-- Error Message Container -->
+            <div id="error-container" class="hidden mb-4 p-3 bg-red-50 text-red-700 text-sm rounded-lg flex items-start space-x-2">
+                <!-- AlertCircle Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <span id="error-text"></span>
+            </div>
+
+            <!-- Generate Button -->
+            <button id="generate-btn" class="w-full py-3 rounded-lg font-medium text-white shadow-sm flex justify-center items-center space-x-2 transition bg-blue-600 hover:bg-blue-700 active:bg-blue-800">
+                <!-- Loader Icon (Hidden initially) -->
+                <svg id="generate-loader-icon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 animate-spin hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                <!-- FileText Icon -->
+                <svg id="generate-file-icon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+                
+                <span id="generate-btn-text">Generate Cover Letter</span>
+            </button>
+        </div>
+
+        <!-- Right Column: Preview & Export & Chat -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col h-[85vh]">
+            <div class="flex justify-between items-center mb-4">
+                <h2 id="step2-title" class="text-lg font-semibold text-slate-700">2. Preview</h2>
+                
+                <div class="flex space-x-2">
+                    <button id="export-word-btn" disabled class="flex items-center space-x-1 text-sm px-3 py-1.5 rounded-md transition border text-slate-400 border-slate-200 cursor-not-allowed" title="Export to Word">
+                        <!-- FileDown Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+                        <span id="word-btn-text" class="hidden sm:inline">Word</span>
+                    </button>
+                    <button id="export-pdf-btn" disabled class="flex items-center space-x-1 text-sm px-3 py-1.5 rounded-md transition border text-slate-400 border-slate-200 cursor-not-allowed" title="Export to PDF">
+                        <!-- FileDown Icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+                        <span id="pdf-btn-text" class="hidden sm:inline">PDF</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Preview Area -->
+            <div class="flex-grow border border-slate-200 rounded-lg bg-slate-50 overflow-y-auto p-6 relative">
+                <!-- Empty State -->
+                <div id="empty-preview" class="absolute inset-0 flex flex-col items-center justify-center text-slate-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mb-2 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+                    <p id="empty-preview-text">Result will appear here</p>
+                </div>
+                
+                <!-- Result Content -->
+                <div id="cover-letter-preview" class="hidden text-slate-800 leading-relaxed whitespace-pre-wrap text-[15px]"></div>
+            </div>
+
+            <!-- Chat / Refinement Area -->
+            <div class="mt-4 flex space-x-2 border-t border-slate-100 pt-4">
+                <input type="text" id="chat-input" disabled placeholder="Ask to refine the letter... (e.g., Make it shorter)" class="flex-grow border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm bg-slate-50 disabled:bg-slate-100 disabled:cursor-not-allowed transition" onkeypress="if(event.key === 'Enter') sendChat()">
+                <button id="send-chat-btn" disabled class="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white px-4 py-2 rounded-lg transition flex items-center justify-center">
+                    <!-- Send Icon -->
+                    <svg id="chat-send-icon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    <!-- Loader Icon -->
+                    <svg id="chat-loader-icon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 animate-spin hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                </button>
+            </div>
+
+            <!-- Email Application Area -->
+            <div class="mt-4 border-t border-slate-100 pt-4 flex flex-col">
+                <div class="flex justify-between items-center">
+                    <h3 id="email-title" class="text-sm font-semibold text-slate-700">Application Email</h3>
+                    <div class="flex space-x-2">
+                        <button id="gen-email-btn" disabled class="disabled:opacity-50 disabled:cursor-not-allowed bg-indigo-50 text-indigo-700 hover:bg-indigo-100 px-3 py-1.5 rounded-md text-sm transition border border-indigo-200 flex items-center space-x-1">
+                            <svg id="gen-email-loader" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 animate-spin hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                            <svg id="gen-email-icon" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                            <span id="gen-email-text">Generate Email</span>
+                        </button>
+                        <button id="copy-email-btn" class="hidden bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-md text-sm transition border border-slate-300 flex items-center space-x-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                            <span id="copy-email-text">Copy</span>
+                        </button>
+                    </div>
+                </div>
+                <!-- Email Output Preview -->
+                <div id="email-preview-container" class="hidden mt-3 border border-indigo-100 bg-indigo-50/30 rounded-lg p-4 text-[14px] text-slate-700 whitespace-pre-wrap max-h-40 overflow-y-auto"></div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Application Logic -->
+    <script>
+        // State variables
+        let language = 'English';
+        let jdText = '';
+        let coverLetterText = '';
+        let emailText = '';
+        let isLoading = false;
+        let isTranslating = false;
+        let isChatting = false;
+        let isEmailLoading = false;
+        let selectedRole = '';
+
+        // Data Definitions
+        const jobRoles = [
+            { id: '', en: '-- Select Target Position --', lo: '-- ເລືອກປະເພດຕຳແໜ່ງ --' },
+            { id: 'me', en: 'Monitoring & Evaluation (M&E)', lo: 'ຕິດຕາມ ແລະ ປະເມີນຜົນ (M&E)' },
+            { id: 'pm', en: 'Project Management', lo: 'ບໍລິຫານໂຄງການ (Project Management)' },
+            { id: 'it', en: 'IT / Software Developer', lo: 'ໄອທີ / ນັກພັດທະນາຊອບແວ' },
+            { id: 'admin', en: 'Administration / HR', lo: 'ບໍລິຫານທົ່ວໄປ / ຊັບພະຍາກອນບຸກຄົນ' },
+            { id: 'finance', en: 'Finance / Accounting', lo: 'ການເງິນ / ບັນຊີ' },
+            { id: 'marketing', en: 'Marketing / Sales', lo: 'ການຕະຫຼາດ / ການຂາຍ' },
+            { id: 'education', en: 'Education / Teacher', lo: 'ການສຶກສາ / ຄູອາຈານ' },
+            { id: 'general', en: 'General / Other', lo: 'ທົ່ວໄປ / ອື່ນໆ' }
+        ];
+
+        const texts = {
+            English: {
+                appTitle: "AI Cover Letter Pro",
+                langBtn: "Language: English",
+                step1: "1. Job Description",
+                roleLabel: "Select Target Position:",
+                paste: "Press Ctrl+V on keyboard",
+                placeholder: "Paste the Job Description here... The system will analyze required skills for the selected role.",
+                generate: "Generate Cover Letter",
+                generating: "Analyzing & Generating...",
+                translating: "Translating content...",
+                step2: "2. Preview",
+                word: "Word",
+                pdf: "PDF",
+                emptyPreview: "Result will appear here",
+                errorEmpty: "Please paste the Job Description before generating.",
+                errorRole: "Please select a target position.",
+                errorAI: "Error connecting to AI. Please try again.",
+                pdfLoading: "PDF engine is loading, please wait a moment and try again.",
+                chatPlaceholder: "Ask to refine the letter... (e.g., Make it shorter)",
+                emailTitle: "Application Email",
+                genEmail: "Draft Email",
+                genEmailLoading: "Drafting...",
+                copyEmail: "Copy",
+                copied: "Copied!"
+            },
+            Lao: {
+                appTitle: "ແອັບຂຽນ Cover Letter ອັດສະລິຍະ",
+                langBtn: "ພາສາ: ລາວ",
+                step1: "1. ຂໍ້ມູນໜ້າວຽກ (Job Description)",
+                roleLabel: "ເລືອກຕຳແໜ່ງທີ່ຕ້ອງການສະໝັກ:",
+                paste: "ໃຫ້ທ່ານກົດປຸ່ມ Ctrl+V ຢູ່ຄີບ໋ອດ",
+                placeholder: "ວາງລາຍລະອຽດວຽກ (Job Description) ທີ່ນີ້... ລະບົບຈະວິເຄາະທັກສະທີ່ຕ້ອງການສຳລັບຕຳແໜ່ງທີ່ເລືອກ.",
+                generate: "ສ້າງ Cover Letter (Generate)",
+                generating: "ກຳລັງວິເຄາະ ແລະ ສ້າງຈົດໝາຍ...",
+                translating: "ກຳລັງແປພາສາຂໍ້ມູນ...",
+                step2: "2. ຕົວຢ່າງຈົດໝາຍ (Preview)",
+                word: "Word",
+                pdf: "PDF",
+                emptyPreview: "ຜົນໄດ້ຮັບຈະສະແດງຢູ່ບ່ອນນີ້",
+                errorEmpty: "ກະລຸນາວາງລາຍລະອຽດໜ້າວຽກ (Job Description) ກ່ອນສ້າງຈົດໝາຍ.",
+                errorRole: "ກະລຸນາເລືອກປະເພດຕຳແໜ່ງກ່ອນ.",
+                errorAI: "ເກີດຂໍ້ຜິດພາດໃນການເຊື່ອມຕໍ່ກັບ AI. ກະລຸນາລອງໃໝ່ອີກຄັ້ງ.",
+                pdfLoading: "ລະບົບສ້າງ PDF ກຳລັງໂຫຼດ, ກະລຸນາລໍຖ້າຈັກໜ່ອຍ ແລ້ວກົດໃໝ່.",
+                chatPlaceholder: "ຂໍໃຫ້ປັບປຸງຈົດໝາຍເພີ່ມຕື່ມ... (ຕົວຢ່າງ: ເຮັດໃຫ້ມັນສັ້ນລົງ)",
+                emailTitle: "ອີເມວສະໝັກວຽກ",
+                genEmail: "ສ້າງຮ່າງອີເມວ",
+                genEmailLoading: "ກຳລັງສ້າງ...",
+                copyEmail: "ກັອບປີ້",
+                copied: "ກັອບປີ້ແລ້ວ!"
+            }
+        };
+
+        // DOM Elements
+        const el = {
+            appTitle: document.getElementById('app-title'),
+            langBtnText: document.getElementById('lang-btn-text'),
+            step1Title: document.getElementById('step1-title'),
+            pasteBtnText: document.getElementById('paste-btn-text'),
+            roleLabel: document.getElementById('role-label'),
+            roleSelect: document.getElementById('role-select'),
+            jdInput: document.getElementById('jd-input'),
+            errorContainer: document.getElementById('error-container'),
+            errorText: document.getElementById('error-text'),
+            generateBtn: document.getElementById('generate-btn'),
+            generateBtnText: document.getElementById('generate-btn-text'),
+            generateLoaderIcon: document.getElementById('generate-loader-icon'),
+            generateFileIcon: document.getElementById('generate-file-icon'),
+            step2Title: document.getElementById('step2-title'),
+            wordBtn: document.getElementById('export-word-btn'),
+            wordBtnText: document.getElementById('word-btn-text'),
+            pdfBtn: document.getElementById('export-pdf-btn'),
+            pdfBtnText: document.getElementById('pdf-btn-text'),
+            emptyPreview: document.getElementById('empty-preview'),
+            emptyPreviewText: document.getElementById('empty-preview-text'),
+            coverLetterPreview: document.getElementById('cover-letter-preview'),
+            chatInput: document.getElementById('chat-input'),
+            sendChatBtn: document.getElementById('send-chat-btn'),
+            chatSendIcon: document.getElementById('chat-send-icon'),
+            chatLoaderIcon: document.getElementById('chat-loader-icon'),
+            // Email elements
+            emailTitle: document.getElementById('email-title'),
+            genEmailBtn: document.getElementById('gen-email-btn'),
+            genEmailText: document.getElementById('gen-email-text'),
+            genEmailLoader: document.getElementById('gen-email-loader'),
+            genEmailIcon: document.getElementById('gen-email-icon'),
+            copyEmailBtn: document.getElementById('copy-email-btn'),
+            copyEmailText: document.getElementById('copy-email-text'),
+            emailPreviewContainer: document.getElementById('email-preview-container')
+        };
+
+        // Initialize UI
+        function initApp() {
+            updateUITexts();
+            populateRoles();
+            el.jdInput.addEventListener('input', (e) => { jdText = e.target.value; });
+            el.roleSelect.addEventListener('change', (e) => { selectedRole = e.target.value; });
+            document.getElementById('lang-btn').addEventListener('click', toggleLanguage);
+            document.getElementById('paste-btn').addEventListener('click', handlePaste);
+            el.generateBtn.addEventListener('click', generateLetter);
+            el.wordBtn.addEventListener('click', exportWord);
+            el.pdfBtn.addEventListener('click', exportPDF);
+            el.sendChatBtn.addEventListener('click', sendChat);
+            el.genEmailBtn.addEventListener('click', generateEmail);
+            el.copyEmailBtn.addEventListener('click', copyEmail);
+        }
+
+        // Update Text contents based on selected language
+        function updateUITexts() {
+            const t = texts[language];
+            el.appTitle.innerText = t.appTitle;
+            el.langBtnText.innerText = t.langBtn;
+            el.step1Title.innerText = t.step1;
+            el.pasteBtnText.innerText = t.paste;
+            el.roleLabel.innerText = t.roleLabel;
+            el.jdInput.placeholder = t.placeholder;
+            el.generateBtnText.innerText = isTranslating ? t.translating : (isLoading ? t.generating : t.generate);
+            el.step2Title.innerText = t.step2;
+            el.wordBtnText.innerText = t.word;
+            el.pdfBtnText.innerText = t.pdf;
+            el.emptyPreviewText.innerText = t.emptyPreview;
+            el.chatInput.placeholder = t.chatPlaceholder;
+            
+            // Email Texts
+            el.emailTitle.innerText = t.emailTitle;
+            el.genEmailText.innerText = isEmailLoading ? t.genEmailLoading : t.genEmail;
+            if(el.copyEmailText.innerText !== t.copied) el.copyEmailText.innerText = t.copyEmail;
+
+            populateRoles(); // Re-populate roles with new language
+        }
+
+        // Populate Role Select Dropdown
+        function populateRoles() {
+            el.roleSelect.innerHTML = '';
+            jobRoles.forEach(role => {
+                const option = document.createElement('option');
+                option.value = role.id;
+                option.innerText = language === 'Lao' ? role.lo : role.en;
+                
+                // ເຮັດໃຫ້ຕົວເລືອກທຳອິດ (Placeholder) ບໍ່ສາມາດກົດເລືອກຄືນໄດ້ຫຼັງຈາກເລືອກອັນອື່ນໄປແລ້ວ
+                if (role.id === '') {
+                    option.disabled = true;
+                    option.hidden = true;
+                }
+                
+                if (role.id === selectedRole) {
+                    option.selected = true;
+                }
+                el.roleSelect.appendChild(option);
+            });
+        }
+
+        // Error Handling
+        let errorTimeout;
+        function showError(message) {
+            el.errorText.innerText = message;
+            el.errorContainer.classList.remove('hidden');
+            clearTimeout(errorTimeout);
+            errorTimeout = setTimeout(() => {
+                el.errorContainer.classList.add('hidden');
+            }, 5000);
+        }
+
+        function hideError() {
+            el.errorContainer.classList.add('hidden');
+        }
+
+        // Button States
+        function setButtonStates(disabled) {
+            el.generateBtn.disabled = disabled;
+            if (disabled) {
+                el.generateBtn.classList.replace('bg-blue-600', 'bg-blue-400');
+                el.generateBtn.classList.replace('hover:bg-blue-700', 'cursor-not-allowed');
+                el.generateBtn.classList.remove('active:bg-blue-800');
+                el.generateLoaderIcon.classList.remove('hidden');
+                el.generateFileIcon.classList.add('hidden');
+            } else {
+                el.generateBtn.classList.replace('bg-blue-400', 'bg-blue-600');
+                el.generateBtn.classList.replace('cursor-not-allowed', 'hover:bg-blue-700');
+                el.generateBtn.classList.add('active:bg-blue-800');
+                el.generateLoaderIcon.classList.add('hidden');
+                el.generateFileIcon.classList.remove('hidden');
+            }
+            updateUITexts(); // Update text to show generating/translating
+        }
+
+        function setChatState(chatting) {
+            isChatting = chatting;
+            el.chatInput.disabled = chatting;
+            el.sendChatBtn.disabled = chatting;
+            
+            if (chatting) {
+                el.chatSendIcon.classList.add('hidden');
+                el.chatLoaderIcon.classList.remove('hidden');
+            } else {
+                el.chatSendIcon.classList.remove('hidden');
+                el.chatLoaderIcon.classList.add('hidden');
+            }
+        }
+
+        function updateExportButtons() {
+            const hasContent = !!coverLetterText;
+            const activeClasses = ['text-slate-700', 'border-slate-300', 'hover:bg-slate-50'];
+            const disabledClasses = ['text-slate-400', 'border-slate-200', 'cursor-not-allowed'];
+
+            [el.wordBtn, el.pdfBtn].forEach(btn => {
+                btn.disabled = !hasContent;
+                if (hasContent) {
+                    btn.classList.remove(...disabledClasses);
+                    btn.classList.add(...activeClasses);
+                } else {
+                    btn.classList.remove(...activeClasses);
+                    btn.classList.add(...disabledClasses);
+                }
+            });
+
+            // Enable Chat box & Generate Email if we have a generated cover letter
+            el.chatInput.disabled = !hasContent || isChatting;
+            el.sendChatBtn.disabled = !hasContent || isChatting;
+            el.genEmailBtn.disabled = !hasContent || isEmailLoading || isTranslating;
+
+            if (hasContent) {
+                el.emptyPreview.classList.add('hidden');
+                el.coverLetterPreview.classList.remove('hidden');
+                el.coverLetterPreview.innerText = coverLetterText;
+            } else {
+                el.emptyPreview.classList.remove('hidden');
+                el.coverLetterPreview.classList.add('hidden');
+                el.coverLetterPreview.innerText = '';
+                el.chatInput.value = ''; // clear chat if no content
+                
+                // Clear email preview
+                emailText = '';
+                el.emailPreviewContainer.classList.add('hidden');
+                el.copyEmailBtn.classList.add('hidden');
+            }
+        }
+
+        // Paste functionality
+        function handlePaste() {
+            el.jdInput.focus();
+            showError(language === 'Lao' ? 'ກະລຸນາກົດ Ctrl+V (ຫຼື Cmd+V) ເພື່ອວາງຂໍ້ມູນໃສ່ຊ່ອງນີ້.' : 'Please press Ctrl+V (or Cmd+V) to paste your text here.');
+        }
+
+        // API Request with Exponential Backoff
+        async function fetchWithRetry(url, options, retries = 5, backoff = 1000) {
+            try {
+                const response = await fetch(url, options);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                return await response.json();
+            } catch (error) {
+                if (retries > 0) {
+                    await new Promise(resolve => setTimeout(resolve, backoff));
+                    return fetchWithRetry(url, options, retries - 1, backoff * 2);
+                }
+                throw error;
+            }
+        }
+
+        // Generate Letter Logic
+        async function generateLetter() {
+            // ກວດສອບວ່າເລືອກຕຳແໜ່ງແລ້ວຫຼືຍັງ
+            if (!selectedRole) {
+                showError(texts[language].errorRole);
+                return;
+            }
+
+            if (!jdText.trim()) {
+                showError(texts[language].errorEmpty);
+                return;
+            }
+
+            isLoading = true;
+            hideError();
+            coverLetterText = '';
+            
+            // clear old email
+            emailText = '';
+            el.emailPreviewContainer.classList.add('hidden');
+            el.copyEmailBtn.classList.add('hidden');
+
+            updateExportButtons();
+            setButtonStates(true);
+
+            const apiKey = ""; // Environment will provide this
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            const currentRole = jobRoles.find(r => r.id === selectedRole);
+            const roleNameEn = currentRole.en;
+
+            const prompt = `
+                You are an expert Career Coach.
+                Write a highly professional, compelling cover letter for the position of "${roleNameEn}" based on the following job description.
+                
+                Focus heavily on highlighting key competencies, skills, and experiences that are highly relevant to the "${roleNameEn}" field.
+                Ensure the tone is confident and tailored specifically to the requirements mentioned in the job description.
+                
+                Write the COMPLETE cover letter in ${language === 'Lao' ? 'Lao language (ພາສາລາວ)' : 'English language'}.
+                Do NOT use markdown formatting (like ** or ##). Just use standard text with clear paragraph breaks.
+                CRITICAL INSTRUCTION: 
+                1. Do NOT include the sender's name, address, contact info, date, or company address at the top. You MUST start the letter directly with "Dear [Hiring Manager Name]," (or the Lao equivalent).
+                2. Do NOT include a closing sign-off or signature block at the end (e.g., do not write "Sincerely," or "[Your Name]"). The letter should end immediately after the final closing paragraph.
+                
+                Here is the job description:
+                ${jdText}
+            `;
+
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: `You are an expert cover letter writer specialized in ${roleNameEn}.` }] }
+            };
+
+            try {
+                const result = await fetchWithRetry(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (text) {
+                    coverLetterText = text;
+                    updateExportButtons();
+                } else {
+                    throw new Error("No content returned");
+                }
+            } catch (error) {
+                showError(texts[language].errorAI);
+                console.error(error);
+            } finally {
+                isLoading = false;
+                setButtonStates(false);
+            }
+        }
+
+        // Generate Email Logic
+        async function generateEmail() {
+            if (!coverLetterText.trim()) return;
+
+            isEmailLoading = true;
+            el.genEmailBtn.disabled = true;
+            el.genEmailLoader.classList.remove('hidden');
+            el.genEmailIcon.classList.add('hidden');
+            updateUITexts(); // updates btn text to "Drafting..."
+
+            const apiKey = ""; // Environment will provide this
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            const currentRole = jobRoles.find(r => r.id === selectedRole);
+            const roleNameEn = currentRole.en;
+
+            const prompt = `
+                You are an expert Career Coach.
+                Based on the following cover letter and job description, draft a concise and professional email body to apply for the "${roleNameEn}" position.
+                The email should be much shorter than the cover letter, highlighting only the most critical points and mentioning that the full cover letter and resume are attached.
+                
+                CRITICAL INSTRUCTION: 
+                1. Do NOT include a "Subject:" line or any subject placeholders at the beginning.
+                2. Do NOT include a closing sign-off or signature block at the end (e.g., do NOT write "Best regards,", "[Your Full Name]", "[Your Phone Number]", etc.). The email should end immediately after the final closing sentence.
+                
+                Write the COMPLETE email in ${language === 'Lao' ? 'Lao language (ພາສາລາວ)' : 'English language'}.
+                Do NOT use markdown formatting (like ** or ##). Just plain text.
+                
+                Cover Letter:
+                ${coverLetterText}
+                
+                Job Description:
+                ${jdText}
+            `;
+
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: `You are an expert in writing professional job application emails.` }] }
+            };
+
+            try {
+                const result = await fetchWithRetry(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (text) {
+                    emailText = text;
+                    el.emailPreviewContainer.innerText = emailText;
+                    el.emailPreviewContainer.classList.remove('hidden');
+                    el.copyEmailBtn.classList.remove('hidden');
+                } else {
+                    throw new Error("No email content returned");
+                }
+            } catch (error) {
+                showError(texts[language].errorAI);
+                console.error(error);
+            } finally {
+                isEmailLoading = false;
+                el.genEmailBtn.disabled = false;
+                el.genEmailLoader.classList.add('hidden');
+                el.genEmailIcon.classList.remove('hidden');
+                updateUITexts(); // restore btn text
+            }
+        }
+
+        // Universal Copy utility using execCommand to avoid iframe permission issues
+        function copyTextToClipboard(text) {
+            var textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.top = "0";
+            textArea.style.left = "0";
+            textArea.style.position = "fixed";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+            } catch (err) {
+                console.error('Oops, unable to copy', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // Copy Email Logic
+        function copyEmail() {
+            if (!emailText) return;
+
+            // Using the safe fallback method directly
+            copyTextToClipboard(emailText);
+
+            // Show success status
+            const originalText = texts[language].copyEmail;
+            el.copyEmailText.innerText = texts[language].copied;
+            el.copyEmailBtn.classList.add('bg-green-100', 'text-green-700', 'border-green-300');
+            
+            setTimeout(() => {
+                el.copyEmailText.innerText = originalText;
+                el.copyEmailBtn.classList.remove('bg-green-100', 'text-green-700', 'border-green-300');
+            }, 2500);
+        }
+
+        // Send Chat to Refine Letter
+        async function sendChat() {
+            const modificationRequest = el.chatInput.value.trim();
+            if (!modificationRequest || !coverLetterText) return;
+
+            setChatState(true);
+            hideError();
+
+            const apiKey = ""; // Environment will provide this
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            const prompt = `
+                You are an expert Career Coach.
+                Here is the current cover letter:
+                
+                ---
+                ${coverLetterText}
+                ---
+                
+                The user has requested the following modification or improvement: "${modificationRequest}".
+                
+                Please rewrite the cover letter applying this modification. 
+                Ensure it remains professional and fits the requested changes.
+                Maintain the language it is currently written in.
+                
+                Return ONLY the rewritten complete cover letter without any markdown formatting, explanations, or introductory text.
+                CRITICAL INSTRUCTION: Do NOT include a closing sign-off or signature block at the end (e.g., "Sincerely," or "[Your Name]"). The letter should end immediately after the final closing paragraph.
+            `;
+
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: "You are an expert cover letter editor. Modify the letter exactly as requested by the user." }] }
+            };
+
+            try {
+                const result = await fetchWithRetry(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (text) {
+                    coverLetterText = text;
+                    el.chatInput.value = ''; // clear input on success
+                    updateExportButtons();
+                } else {
+                    throw new Error("No content returned");
+                }
+            } catch (error) {
+                showError(texts[language].errorAI);
+                console.error(error);
+            } finally {
+                setChatState(false);
+            }
+        }
+
+        // Toggle Language and Translate
+        async function toggleLanguage() {
+            const newLang = language === 'Lao' ? 'English' : 'Lao';
+            language = newLang;
+            updateUITexts();
+
+            // If no content to translate, just stop here.
+            if (!jdText.trim() && !coverLetterText.trim() && !emailText.trim()) return;
+
+            isTranslating = true;
+            hideError();
+            setButtonStates(true);
+            el.genEmailBtn.disabled = true;
+
+            const apiKey = ""; // Environment will provide this
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            const prompt = `
+                Translate the following texts into ${newLang === 'Lao' ? 'Lao language (ພາສາລາວ)' : 'English language'}.
+                
+                Job Description:
+                ${jdText || ' '}
+
+                Cover Letter:
+                ${coverLetterText || ' '}
+
+                Email:
+                ${emailText || ' '}
+            `;
+
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: "You are a professional translator. Translate accurately while maintaining the professional tone." }] },
+                generationConfig: { 
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            translatedJd: { type: "STRING" },
+                            translatedLetter: { type: "STRING" },
+                            translatedEmail: { type: "STRING" }
+                        }
+                    }
+                }
+            };
+
+            try {
+                const result = await fetchWithRetry(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (text) {
+                    const parsed = JSON.parse(text);
+                    if (jdText.trim() && parsed.translatedJd) {
+                        jdText = parsed.translatedJd;
+                        el.jdInput.value = jdText;
+                    }
+                    if (coverLetterText.trim() && parsed.translatedLetter) {
+                        coverLetterText = parsed.translatedLetter;
+                        updateExportButtons();
+                    }
+                    if (emailText.trim() && parsed.translatedEmail) {
+                        emailText = parsed.translatedEmail;
+                        el.emailPreviewContainer.innerText = emailText;
+                    }
+                }
+            } catch (error) {
+                showError(texts[newLang].errorAI);
+                console.error(error);
+            } finally {
+                isTranslating = false;
+                setButtonStates(false);
+                el.genEmailBtn.disabled = !coverLetterText; // enable if we have a letter
+            }
+        }
+
+        // Export Functions
+        function exportWord() {
+            if (!coverLetterText) return;
+            const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Cover Letter</title><style>body { font-family: 'Noto Sans Lao', sans-serif; }</style></head><body>";
+            const footer = "</body></html>";
+            const formattedText = coverLetterText.replace(/\n/g, '<br>');
+            const sourceHTML = header + formattedText + footer;
+            
+            const source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(sourceHTML);
+            const fileDownload = document.createElement("a");
+            document.body.appendChild(fileDownload);
+            fileDownload.href = source;
+            fileDownload.download = 'AI_Cover_Letter.doc';
+            fileDownload.click();
+            document.body.removeChild(fileDownload);
+        }
+
+        function exportPDF() {
+            if (!coverLetterText) return;
+            const element = document.getElementById("cover-letter-preview");
+            if (window.html2pdf) {
+                const opt = {
+                    margin:       0.75,
+                    filename:     'AI_Cover_Letter.pdf',
+                    image:        { type: 'jpeg', quality: 0.98 },
+                    html2canvas:  { scale: 2, useCORS: true },
+                    jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+                };
+                window.html2pdf().set(opt).from(element).save();
+            } else {
+                showError(texts[language].pdfLoading);
+            }
+        }
+
+        // Run setup on load
+        window.addEventListener('DOMContentLoaded', initApp);
+
+    </script>
+</body>
+</html>
